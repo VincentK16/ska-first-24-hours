@@ -19,7 +19,12 @@ footer{text-align:center;font-size:12px;color:#777;padding:20px}
 
 .ih{background:radial-gradient(ellipse at 70% 0%,#123a5c 0%,#0a1f33 55%,#06121f 100%);color:#fff;padding:34px 20px 0;position:relative;overflow:hidden}
 .ih .k{letter-spacing:1px;font-size:13px;opacity:.85;text-align:center}
-.ih h1{font-size:44px;margin:6px 0 18px;text-align:center}
+.ih h1{font-size:44px;margin:6px 0 10px;text-align:center}
+.ih .nar{max-width:900px;margin:0 auto 20px;text-align:center;font-size:20px;line-height:1.55;min-height:62px;position:relative;z-index:2}
+.ih .nar span{opacity:.18;transition:opacity .4s}.ih .nar span.on{opacity:1}.ih .nar span.cur{color:#FFE3A6}
+.ih .nar span.cur:after{content:"▍";color:#7CF2E6;animation:blink .8s steps(1) infinite;margin-left:1px}
+@keyframes blink{50%{opacity:0}}
+.ih .nar b{color:#ff8a8a}
 .ih .stage{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:center;position:relative;z-index:2}
 .ih svg.rig{width:100%;height:auto;display:block}
 .ih .alarm{transition:fill .3s}.ih.tripped .alarm{animation:beacon .7s infinite}
@@ -65,6 +70,7 @@ footer{text-align:center;font-size:12px;color:#777;padding:20px}
 <header class="ih" id="ih"><div class="flash" id="ihF"></div>
 <div class="k">PETRONAS SARAWAK ASSET (SKA) · MICROSOFT 365 COPILOT · 14–18 DECEMBER 2026 · FICTIONAL SCENARIO</div>
 <h1>The First 24 Hours</h1>
+<p class="nar" id="ihN" aria-hidden="true"><span data-at="122">At <b>02:10</b> a gas compressor trips and Platform Bravo shuts down.</span> <span data-at="175">Every hour costs about <b>158 bbl</b> of oil,</span> <span data-at="330">and the leadership call is at <b>09:00</b>.</span></p>
 <p class="sr">At 02:10 a gas compressor trips and Platform Bravo shuts down. Every hour costs about 158 bbl of oil, and the leadership call is at 09:00. Follow how Copilot and one agent help the team decide fast and stay safe.</p>
 <div class="stage" aria-hidden="true">
 <svg class="rig" viewBox="0 0 440 300">
@@ -119,8 +125,11 @@ var EV=[[130,"warn","K-201 trips on high vibration. Platform Bravo shuts down."]
 var DEC=[[300,"d1"],[300,"d2"],[345,"d3"]];
 function hm(m){m=Math.floor(m);var h=Math.floor(m/60),n=m%60;return(h<10?"0":"")+h+":"+(n<10?"0":"")+n}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
-var raf=0,start=0,DUR=11000,shown=0,tripped=false;
-function reset(){cancelAnimationFrame(raf);H.classList.remove("tripped","shake");L.innerHTML="";shown=0;tripped=false;HP.classList.remove("on");
+var NS=[].slice.call(document.querySelectorAll("#ihN span")),NH=NS.map(function(x){return x.innerHTML}),nd=0,ntm=[];
+function typeSpan(i){var el=NS[i],full=NH[i],tmp=document.createElement("div");tmp.innerHTML=full;var txt=tmp.textContent,k=0;NS.forEach(function(x){x.classList.remove("cur")});el.classList.add("on","cur");el.textContent="";
+ (function step(){k++;el.textContent=txt.slice(0,k);if(k<txt.length){ntm.push(setTimeout(step,28))}else{el.innerHTML=full;el.classList.add("cur")}})();}
+var raf=0,start=0,DUR=13000,shown=0,tripped=false;
+function reset(){cancelAnimationFrame(raf);ntm.forEach(clearTimeout);ntm=[];nd=0;NS.forEach(function(x,i){x.classList.remove("on","cur");x.innerHTML=NH[i]});H.classList.remove("tripped","shake");L.innerHTML="";shown=0;tripped=false;HP.classList.remove("on");
  ["d1","d2","d3"].forEach(function(d){$(d).classList.remove("on","done")});}
 function render(m){C.textContent=hm(m);CD.textContent=hm(Math.max(0,END-m));
  var down=Math.max(0,(m-TRIP)/60);O.textContent=fmt(down*3800/24);G.textContent=(down*140/24).toFixed(1);
@@ -128,8 +137,9 @@ function render(m){C.textContent=hm(m);CD.textContent=hm(Math.max(0,END-m));
  if(!tripped&&m>=TRIP){tripped=true;H.classList.add("tripped","shake");F.classList.remove("go");void F.offsetWidth;F.classList.add("go");setTimeout(function(){H.classList.remove("shake")},1400);}
  while(shown<EV.length&&m>=EV[shown][0]){var e=EV[shown],li=document.createElement("li");li.className=e[1];li.innerHTML='<span class="t">'+hm(e[0])+'</span>'+e[2];L.appendChild(li);(function(x){setTimeout(function(){x.classList.add("on")},30)})(li);
   if(L.children.length>4)L.removeChild(L.firstChild);shown++;}
- DEC.forEach(function(d){if(m>=d[0])$(d[1]).classList.add("on")});}
-function finish(){render(END);C.textContent="09:00";CD.textContent="NOW";
+ DEC.forEach(function(d){if(m>=d[0])$(d[1]).classList.add("on")});
+ while(nd<NS.length&&m>=+NS[nd].getAttribute("data-at")){typeSpan(nd);nd++;}}
+function finish(){render(END);ntm.forEach(clearTimeout);ntm=[];NS.forEach(function(x,i){x.innerHTML=NH[i];x.classList.add("on");x.classList.remove("cur")});C.textContent="09:00";CD.textContent="NOW";
  setTimeout(function(){["d1","d2","d3"].forEach(function(d,i){setTimeout(function(){$(d).classList.add("done")},i*350)});HP.classList.add("on")},400);}
 function tick(ts){if(!start)start=ts;var p=Math.min(1,(ts-start)/DUR);
  var e=p<.08?p/.08*.04:(.04+(p-.08)/.92*.96);/* hold before the trip, then run */
