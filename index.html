@@ -21,9 +21,7 @@ footer{text-align:center;font-size:12px;color:#777;padding:20px}
 .ih .k{letter-spacing:1px;font-size:13px;opacity:.85;text-align:center}
 .ih h1{font-size:44px;margin:6px 0 10px;text-align:center}
 .ih .nar{max-width:900px;margin:0 auto 20px;text-align:center;font-size:20px;line-height:1.55;min-height:62px;position:relative;z-index:2}
-.ih .nar span{opacity:.18;transition:opacity .4s}.ih .nar span.on{opacity:1}.ih .nar span.cur{color:#FFE3A6}
-.ih .nar span.cur:after{content:"▍";color:#7CF2E6;animation:blink .8s steps(1) infinite;margin-left:1px}
-@keyframes blink{50%{opacity:0}}
+.ih .nar span{opacity:0;filter:blur(4px);transition:opacity 1s ease,filter 1s ease}.ih .nar span.on{opacity:1;filter:none}
 .ih .nar b{color:#ff8a8a}
 .ih .stage{max-width:1100px;margin:auto;display:grid;grid-template-columns:1.05fr 1fr;gap:22px;align-items:center;position:relative;z-index:2}
 .ih svg.rig{width:100%;height:auto;display:block}
@@ -126,9 +124,8 @@ var DEC=[[300,"d1"],[300,"d2"],[345,"d3"]];
 function hm(m){m=Math.floor(m);var h=Math.floor(m/60),n=m%60;return(h<10?"0":"")+h+":"+(n<10?"0":"")+n}
 function fmt(n){return Math.round(n).toLocaleString("en-US")}
 var NS=[].slice.call(document.querySelectorAll("#ihN span")),NH=NS.map(function(x){return x.innerHTML}),nd=0,ntm=[];
-function typeSpan(i){var el=NS[i],full=NH[i],tmp=document.createElement("div");tmp.innerHTML=full;var txt=tmp.textContent,k=0;NS.forEach(function(x){x.classList.remove("cur")});el.classList.add("on","cur");el.textContent="";
- (function step(){k++;el.textContent=txt.slice(0,k);if(k<txt.length){ntm.push(setTimeout(step,28))}else{el.innerHTML=full;el.classList.add("cur")}})();}
-var raf=0,start=0,DUR=13000,shown=0,tripped=false;
+function typeSpan(i){NS[i].classList.add("on");}
+var raf=0,start=0,DUR=11000,shown=0,tripped=false;
 function reset(){cancelAnimationFrame(raf);ntm.forEach(clearTimeout);ntm=[];nd=0;NS.forEach(function(x,i){x.classList.remove("on","cur");x.innerHTML=NH[i]});H.classList.remove("tripped","shake");L.innerHTML="";shown=0;tripped=false;HP.classList.remove("on");
  ["d1","d2","d3"].forEach(function(d){$(d).classList.remove("on","done")});}
 function render(m){C.textContent=hm(m);CD.textContent=hm(Math.max(0,END-m));
